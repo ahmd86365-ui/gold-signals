@@ -1,26 +1,47 @@
 @import "tailwindcss";
 
+/*
+ * GOLD.SIGNALS is a dark-only market-intelligence terminal by design —
+ * it does not adapt to light mode.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface-0: #070809;
+  --surface-1: #0c0e10;
+  --surface-2: #111417;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --gold: #c9a961;
+  --gold-strong: #ddc17e;
+  --gold-soft: rgba(201, 169, 97, 0.12);
+  --text-primary: #f2f1ee;
+  --text-secondary: #9a9aa0;
+  --text-muted: #63636a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
+  --color-gold-soft: var(--gold-soft);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--surface-0);
+  color: var(--text-primary);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .surface-elevated {
+    background: var(--surface-2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
 }
