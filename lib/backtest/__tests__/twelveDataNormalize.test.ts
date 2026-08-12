@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeTwelveDataCandles } from "../providers/twelveData/normalize.ts";
+import { normalizeTwelveDataCandles, normalizeTwelveDataQuote } from "../providers/twelveData/normalize.ts";
 
 test("normalizeTwelveDataCandles: converts string OHLCV fields to numbers", () => {
   const [candle] = normalizeTwelveDataCandles([
@@ -39,4 +39,42 @@ test("normalizeTwelveDataCandles: malformed datetime produces a non-finite times
     { datetime: "not-a-date", open: "1", high: "1", low: "1", close: "1" },
   ]);
   assert.equal(Number.isFinite(candle.timestamp), false);
+});
+
+test("normalizeTwelveDataQuote: converts string fields to numbers", () => {
+  const quote = normalizeTwelveDataQuote({
+    symbol: "XAU/USD",
+    close: "2050.10",
+    open: "2040.00",
+    high: "2055.40",
+    low: "2038.00",
+    previous_close: "2042.00",
+    percent_change: "0.40",
+    datetime: "2024-01-01 13:30:00",
+    is_market_open: true,
+  });
+  assert.equal(quote.symbol, "XAUUSD");
+  assert.equal(quote.price, 2050.1);
+  assert.equal(quote.open, 2040);
+  assert.equal(quote.high, 2055.4);
+  assert.equal(quote.low, 2038);
+  assert.equal(quote.previousClose, 2042);
+  assert.equal(quote.changePercent, 0.4);
+  assert.equal(quote.isMarketOpen, true);
+  assert.equal(quote.timestamp, Date.UTC(2024, 0, 1, 13, 30, 0));
+});
+
+test("normalizeTwelveDataQuote: is_market_open is read as-is, not defaulted to open", () => {
+  const quote = normalizeTwelveDataQuote({
+    symbol: "XAU/USD",
+    close: "1",
+    open: "1",
+    high: "1",
+    low: "1",
+    previous_close: "1",
+    percent_change: "0",
+    datetime: "2024-01-01",
+    is_market_open: false,
+  });
+  assert.equal(quote.isMarketOpen, false);
 });

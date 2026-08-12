@@ -10,6 +10,7 @@ interface GoldChartProps {
   series: ChartSeries[];
   signal: Signal | null;
   bias: MarketBias;
+  sourceLabel: "DEMO" | "LIVE";
 }
 
 const DISABLED_TIMEFRAMES = ["1M", "5M", "15M"] as const;
@@ -88,11 +89,13 @@ function ChartPanel({
   candles,
   signal,
   bias,
+  sourceLabel,
 }: {
   timeframe: Timeframe;
   candles: Candle[];
   signal: Signal | null;
   bias: MarketBias;
+  sourceLabel: "DEMO" | "LIVE";
 }) {
   const bars = candles.slice(-MAX_POINTS);
 
@@ -150,7 +153,7 @@ function ChartPanel({
     <div className="rounded-xl border border-line bg-surface-1 p-3 sm:p-4">
       <svg
         role="img"
-        aria-label={`Demo XAUUSD ${timeframe} price chart`}
+        aria-label={`${sourceLabel === "LIVE" ? "Live" : "Demo"} XAUUSD ${timeframe} price chart`}
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
         preserveAspectRatio="none"
         className="h-64 w-full sm:h-80"
@@ -236,7 +239,7 @@ function ChartPanel({
  * can replace the SVG panel per timeframe later without changing the
  * selector or the surrounding layout.
  */
-export function GoldChart({ series, signal, bias }: GoldChartProps) {
+export function GoldChart({ series, signal, bias, sourceLabel }: GoldChartProps) {
   const supportedSeries = series.filter((s) => isChartTimeframe(s.timeframe)) as (ChartSeries & {
     timeframe: ChartTimeframe;
   })[];
@@ -256,7 +259,7 @@ export function GoldChart({ series, signal, bias }: GoldChartProps) {
             XAUUSD Chart
           </p>
           <p className="mt-1 text-[11px] text-text-muted">
-            Demo data · not real-time
+            {sourceLabel === "LIVE" ? "Live data · Twelve Data" : "Demo data · not real-time"}
           </p>
         </div>
 
@@ -293,7 +296,13 @@ export function GoldChart({ series, signal, bias }: GoldChartProps) {
 
         {supportedSeries.map((s) => (
           <div key={s.timeframe} className={PEER_PANEL_CLASS[s.timeframe]}>
-            <ChartPanel timeframe={s.timeframe} candles={s.candles} signal={signal} bias={bias} />
+            <ChartPanel
+              timeframe={s.timeframe}
+              candles={s.candles}
+              signal={signal}
+              bias={bias}
+              sourceLabel={sourceLabel}
+            />
           </div>
         ))}
       </div>

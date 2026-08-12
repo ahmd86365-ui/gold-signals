@@ -1,5 +1,5 @@
-import type { Candle } from "@/types/trading";
-import type { TwelveDataRawCandle } from "./client.ts";
+import type { Candle, LiveQuote } from "@/types/trading";
+import type { TwelveDataRawCandle, TwelveDataRawQuote } from "./client.ts";
 
 /**
  * Twelve Data returns intraday timestamps as "YYYY-MM-DD HH:mm:ss" and
@@ -23,4 +23,24 @@ export function normalizeTwelveDataCandles(raw: TwelveDataRawCandle[]): Candle[]
     close: Number(item.close),
     volume: item.volume !== undefined ? Number(item.volume) : undefined,
   }));
+}
+
+/**
+ * Maps Twelve Data's string-valued `/quote` response into the app's
+ * canonical LiveQuote. `is_market_open` is read as-is, not defaulted —
+ * a malformed/missing value produces `false`, which is surfaced to the
+ * UI rather than assumed open.
+ */
+export function normalizeTwelveDataQuote(raw: TwelveDataRawQuote): LiveQuote {
+  return {
+    symbol: "XAUUSD",
+    price: Number(raw.close),
+    changePercent: Number(raw.percent_change),
+    open: Number(raw.open),
+    high: Number(raw.high),
+    low: Number(raw.low),
+    previousClose: Number(raw.previous_close),
+    isMarketOpen: raw.is_market_open === true,
+    timestamp: parseTwelveDataTimestamp(raw.datetime),
+  };
 }

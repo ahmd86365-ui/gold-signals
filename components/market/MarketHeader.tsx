@@ -7,6 +7,7 @@ interface MarketHeaderProps {
   changePercent: number;
   bias: MarketBias;
   isMarketActive: boolean;
+  sourceLabel: "DEMO" | "LIVE";
 }
 
 const BIAS_TEXT_COLOR: Record<MarketBias, string> = {
@@ -21,8 +22,10 @@ export function MarketHeader({
   changePercent,
   bias,
   isMarketActive,
+  sourceLabel,
 }: MarketHeaderProps) {
   const isPositiveChange = changePercent >= 0;
+  const isLive = sourceLabel === "LIVE";
 
   return (
     <section className="border-b border-line pb-8 pt-2 sm:pt-4">
@@ -33,6 +36,11 @@ export function MarketHeader({
               {symbol}
             </p>
             <span className="text-xs text-text-muted">· Gold / US Dollar</span>
+            <StatusIndicator
+              label={isLive ? "LIVE" : "DEMO DATA"}
+              tone={isLive ? "gold" : "muted"}
+              pulse={isLive}
+            />
           </div>
 
           <div className="mt-3 flex flex-wrap items-baseline gap-4">

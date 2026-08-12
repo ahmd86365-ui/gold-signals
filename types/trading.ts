@@ -119,3 +119,22 @@ export interface SignalFusionResult {
   conflictingCount: number;
   timestamp: number;
 }
+
+/**
+ * A real-time-ish XAU/USD quote from a live provider (see
+ * lib/live/liveQuote.ts) — the current price plus enough context to
+ * render a market header without a full candle series. Distinct from
+ * Candle: a quote is a single point-in-time snapshot, not an OHLC bar.
+ */
+export interface LiveQuote {
+  symbol: MarketSymbol;
+  price: number;
+  changePercent: number;
+  open: number;
+  high: number;
+  low: number;
+  previousClose: number;
+  /** Reported by the provider as-is — never inferred or defaulted. */
+  isMarketOpen: boolean;
+  timestamp: number;
+}

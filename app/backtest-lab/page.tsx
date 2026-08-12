@@ -3,7 +3,7 @@ import { MobileNavigation } from "@/components/layout/MobileNavigation";
 import { Footer } from "@/components/layout/Footer";
 import { DemoBacktestNotice } from "@/components/backtest/DemoBacktestNotice";
 import { HistoricalBacktestNotice } from "@/components/backtest/HistoricalBacktestNotice";
-import { ProviderErrorNotice } from "@/components/backtest/ProviderErrorNotice";
+import { ProviderErrorNotice } from "@/components/common/ProviderErrorNotice";
 import { DataQualityPanel } from "@/components/backtest/DataQualityPanel";
 import { BacktestConfigForm } from "@/components/backtest/BacktestConfigForm";
 import { PerformanceSummary } from "@/components/backtest/PerformanceSummary";
