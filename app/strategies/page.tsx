@@ -1,7 +1,4 @@
 import Link from "next/link";
-import { Header } from "@/components/layout/Header";
-import { MobileNavigation } from "@/components/layout/MobileNavigation";
-import { Footer } from "@/components/layout/Footer";
 import { DemoBacktestNotice } from "@/components/backtest/DemoBacktestNotice";
 import { StrategyRankingTable, type SortKey } from "@/components/backtest/StrategyRankingTable";
 import { STRATEGY_MODULES } from "@/lib/strategies";
@@ -61,10 +58,7 @@ export default async function StrategiesPage({
   };
 
   return (
-    <main className="min-h-screen bg-surface-0 text-text-primary">
-      <Header />
-
-      <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 sm:pt-8 md:pb-12">
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 sm:pt-8 md:pb-12">
         <div className="border-b border-line pb-6">
           <p className="text-xs uppercase tracking-[0.2em] text-text-secondary">
             Advanced · Strategies
@@ -113,9 +107,5 @@ export default async function StrategiesPage({
           .
         </p>
       </div>
-
-      <Footer />
-      <MobileNavigation />
-    </main>
   );
 }

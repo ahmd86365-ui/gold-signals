@@ -42,7 +42,7 @@ export function BreakdownTable({ title, rows, caveat }: BreakdownTableProps) {
       <div className="mt-3 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[560px] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-line bg-surface-1 text-left text-[11px] uppercase tracking-wider text-text-secondary">
+            <tr className="border-b border-line bg-surface-1 text-start text-[11px] uppercase tracking-wider text-text-secondary">
               <th className="px-3 py-2 font-medium">Segment</th>
               <th className="px-3 py-2 font-medium">Trades</th>
               <th className="px-3 py-2 font-medium">Win Rate</th>

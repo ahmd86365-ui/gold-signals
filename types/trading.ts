@@ -109,17 +109,6 @@ export interface AlignmentRankingEntry {
   alignment: AlignmentLabel;
 }
 
-/** Cross-strategy fusion outcome. NO_TRADE is a first-class, preferred outcome. */
-export type FusionDecision = "BUY" | "SELL" | "NO_TRADE";
-
-export interface SignalFusionResult {
-  decision: FusionDecision;
-  reasons: string[];
-  agreeingCount: number;
-  conflictingCount: number;
-  timestamp: number;
-}
-
 /**
  * A real-time-ish XAU/USD quote from a live provider (see
  * lib/live/liveQuote.ts) — the current price plus enough context to

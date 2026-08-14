@@ -1,9 +1,18 @@
+import type { DisplaySource } from "@/lib/displaySource";
+
 interface MarketStatusProps {
   session: string;
   isSessionActive: boolean;
   riskLevel: string;
   lastAnalyzedAt: number;
+  displaySource: DisplaySource;
 }
+
+const DISPLAY_SOURCE_LABEL: Record<DisplaySource, string> = {
+  LIVE: "Live data",
+  STALE: "Live data (stale)",
+  DEMO: "Demo data",
+};
 
 function formatRelativeTime(timestamp: number): string {
   const diffMs = Date.now() - timestamp;
@@ -22,6 +31,7 @@ export function MarketStatus({
   isSessionActive,
   riskLevel,
   lastAnalyzedAt,
+  displaySource,
 }: MarketStatusProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-3">
@@ -54,7 +64,7 @@ export function MarketStatus({
           Last Analysis
         </p>
         <p className="mt-2 font-medium">{formatRelativeTime(lastAnalyzedAt)}</p>
-        <p className="mt-1 text-xs text-text-muted">Demo data</p>
+        <p className="mt-1 text-xs text-text-muted">{DISPLAY_SOURCE_LABEL[displaySource]}</p>
       </div>
     </div>
   );

@@ -68,7 +68,7 @@ export function MarketHeader({
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-end">
           <p className="text-xs uppercase tracking-wider text-text-secondary">
             Market Bias
           </p>

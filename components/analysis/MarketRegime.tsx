@@ -1,9 +1,12 @@
 import type { MarketRegime as MarketRegimeType } from "@/types/trading";
+import type { DisplaySource } from "@/lib/displaySource";
+import { describeDisplaySource } from "@/lib/displaySource";
 import { Badge, type BadgeTone } from "@/components/common/Badge";
 
 interface MarketRegimeProps {
   regime: MarketRegimeType;
   reasons: string[];
+  displaySource: DisplaySource;
 }
 
 const REGIME_LABEL: Record<MarketRegimeType, string> = {
@@ -22,7 +25,7 @@ const REGIME_TONE: Record<MarketRegimeType, BadgeTone> = {
   NEUTRAL: "muted",
 };
 
-export function MarketRegime({ regime, reasons }: MarketRegimeProps) {
+export function MarketRegime({ regime, reasons, displaySource }: MarketRegimeProps) {
   return (
     <div className="rounded-xl border border-line bg-surface-1 p-5">
       <p className="text-xs uppercase tracking-wider text-text-secondary">
@@ -36,8 +39,8 @@ export function MarketRegime({ regime, reasons }: MarketRegimeProps) {
       <p className="mt-3 text-xs leading-5 text-text-muted">{reasons[0]}</p>
 
       <p className="mt-4 text-[11px] leading-4 text-text-muted">
-        A deterministic, explainable classification based on demo technical
-        data only — not an AI market-regime model.
+        A deterministic, explainable classification based on{" "}
+        {describeDisplaySource(displaySource)} — not an AI market-regime model.
       </p>
     </div>
   );

@@ -1,6 +1,3 @@
-import { Header } from "@/components/layout/Header";
-import { MobileNavigation } from "@/components/layout/MobileNavigation";
-import { Footer } from "@/components/layout/Footer";
 import { MarketHeader } from "@/components/market/MarketHeader";
 import { DataSourceToggle } from "@/components/market/DataSourceToggle";
 import { LiveDataNotice } from "@/components/market/LiveDataNotice";
@@ -24,6 +21,7 @@ import { rankCurrentMarketAlignment } from "@/lib/alignment";
 import { classifyMarketRegime, regimeToMarketBias } from "@/lib/marketRegime";
 import { evaluateMarketSignal } from "@/lib/signalEngine/engine";
 import type { SignalDecision } from "@/lib/signalEngine/types";
+import type { DisplaySource } from "@/lib/displaySource";
 import type { Candle, LiveQuote, Timeframe } from "@/types/trading";
 import type { ProviderError } from "@/types/backtest";
 
@@ -34,9 +32,6 @@ interface MarketSnapshot {
   /** When the underlying price data was last updated, used to detect stale LIVE data. */
   timestamp: number;
 }
-
-/** LIVE only ever becomes STALE, never falls back to DEMO or UNAVAILABLE silently. */
-type DisplaySource = "DEMO" | "LIVE" | "STALE";
 
 export default async function Home({
   searchParams,
@@ -98,8 +93,7 @@ export default async function Home({
   };
 
   return (
-    <main className="min-h-screen bg-surface-0 text-text-primary">
-      <Header />
+    <>
       {source === "LIVE" && <LiveRefresh />}
 
       <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 sm:pt-8 md:pb-12">
@@ -125,10 +119,7 @@ export default async function Home({
           />
         )}
       </div>
-
-      <Footer />
-      <MobileNavigation />
-    </main>
+    </>
   );
 }
 
@@ -212,6 +203,7 @@ function LiveDashboard({
           isSessionActive
           riskLevel={riskLevel}
           lastAnalyzedAt={signal.generatedAt}
+          displaySource={displaySource}
         />
       </div>
     </>

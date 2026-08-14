@@ -52,7 +52,7 @@ export function TradeHistoryTable({ trades, strategyName, maxRows = 50 }: TradeH
       <div className="overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[860px] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-line bg-surface-1 text-left text-[11px] uppercase tracking-wider text-text-secondary">
+            <tr className="border-b border-line bg-surface-1 text-start text-[11px] uppercase tracking-wider text-text-secondary">
               <th className="px-3 py-2 font-medium">Date</th>
               <th className="px-3 py-2 font-medium">Strategy</th>
               <th className="px-3 py-2 font-medium">Direction</th>

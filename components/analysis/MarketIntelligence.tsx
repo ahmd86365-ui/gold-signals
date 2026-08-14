@@ -1,24 +1,29 @@
+import type { DisplaySource } from "@/lib/displaySource";
+import { describeDisplaySource } from "@/lib/displaySource";
 import { Badge } from "@/components/common/Badge";
 
-const SOURCES = [
-  {
-    name: "Technical",
-    description: "EMA, breakout and pullback analysis on demo price data.",
-    status: "ACTIVE" as const,
-  },
-  {
-    name: "News",
-    description: "Real-time headline and event integration.",
-    status: "COMING_SOON" as const,
-  },
-  {
-    name: "Macro",
-    description: "Rates, USD strength and macro event integration.",
-    status: "COMING_SOON" as const,
-  },
-];
+function buildSources(displaySource: DisplaySource) {
+  return [
+    {
+      name: "Technical",
+      description: `EMA, breakout and pullback analysis on ${describeDisplaySource(displaySource)}.`,
+      status: "ACTIVE" as const,
+    },
+    {
+      name: "News",
+      description: "Real-time headline and event integration.",
+      status: "COMING_SOON" as const,
+    },
+    {
+      name: "Macro",
+      description: "Rates, USD strength and macro event integration.",
+      status: "COMING_SOON" as const,
+    },
+  ];
+}
 
-export function MarketIntelligence() {
+export function MarketIntelligence({ displaySource }: { displaySource: DisplaySource }) {
+  const sources = buildSources(displaySource);
   return (
     <div>
       <p className="text-xs uppercase tracking-wider text-text-secondary">
@@ -31,7 +36,7 @@ export function MarketIntelligence() {
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        {SOURCES.map((source) => (
+        {sources.map((source) => (
           <div
             key={source.name}
             className={`rounded-xl border border-line bg-surface-1 p-4 ${

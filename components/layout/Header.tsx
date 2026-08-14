@@ -1,12 +1,4 @@
-import Link from "next/link";
-import { StatusIndicator } from "@/components/common/StatusIndicator";
-
-const NAV_LINKS = [
-  { label: "Overview", href: "/", current: true },
-  { label: "Analysis", href: "/#full-analysis", current: false },
-  { label: "Strategies", href: "/strategies", current: false },
-  { label: "Backtest Lab", href: "/backtest-lab", current: false },
-];
+import { PrimaryNav } from "@/components/layout/PrimaryNav";
 
 export function Header() {
   return (
@@ -21,35 +13,7 @@ export function Header() {
           </p>
         </div>
 
-        <nav
-          aria-label="Primary"
-          className="hidden items-center gap-8 text-sm text-text-secondary md:flex"
-        >
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              aria-current={link.current ? "page" : undefined}
-              className={`rounded uppercase tracking-wide transition hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${
-                link.current ? "text-text-primary" : ""
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:block">
-            <StatusIndicator label="DEMO DATA" tone="gold" />
-          </div>
-          <button
-            type="button"
-            className="rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:border-line-strong hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:px-4 sm:py-2 sm:text-sm"
-          >
-            Login
-          </button>
-        </div>
+        <PrimaryNav className="hidden items-center gap-8 text-sm text-text-secondary md:flex" />
       </div>
     </header>
   );

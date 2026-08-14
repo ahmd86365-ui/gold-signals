@@ -1,6 +1,3 @@
-import { Header } from "@/components/layout/Header";
-import { MobileNavigation } from "@/components/layout/MobileNavigation";
-import { Footer } from "@/components/layout/Footer";
 import { DemoBacktestNotice } from "@/components/backtest/DemoBacktestNotice";
 import { HistoricalBacktestNotice } from "@/components/backtest/HistoricalBacktestNotice";
 import { ProviderErrorNotice } from "@/components/common/ProviderErrorNotice";
@@ -50,10 +47,7 @@ export default async function BacktestLabPage({
   const outcome = await runStrategyBacktest(strategy, provider, config, isReal ? dateRange : undefined);
 
   return (
-    <main className="min-h-screen bg-surface-0 text-text-primary">
-      <Header />
-
-      <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 sm:pt-8 md:pb-12">
+    <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 sm:pt-8 md:pb-12">
         <div className="border-b border-line pb-6">
           <p className="text-xs uppercase tracking-[0.2em] text-text-secondary">
             Advanced · Backtest Lab
@@ -186,9 +180,5 @@ export default async function BacktestLabPage({
           )
         )}
       </div>
-
-      <Footer />
-      <MobileNavigation />
-    </main>
   );
 }
