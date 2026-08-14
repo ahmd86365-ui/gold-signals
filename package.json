@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test lib/backtest/__tests__/*.test.ts"
+    "test": "node --test lib/backtest/__tests__/*.test.ts lib/live/__tests__/*.test.ts lib/demo/__tests__/*.test.ts"
   },
   "dependencies": {
     "next": "16.3.0",

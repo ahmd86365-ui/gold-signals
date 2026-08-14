@@ -18,6 +18,7 @@ import {
 } from "@/lib/demo/marketData";
 import { getLiveXAUUSDCandles } from "@/lib/live/liveCandles";
 import { getLiveQuote } from "@/lib/live/liveQuote";
+import { isCandleDataStale, isQuoteStale } from "@/lib/live/freshness";
 import { runAllStrategies } from "@/lib/strategies";
 import { rankCurrentMarketAlignment } from "@/lib/alignment";
 import { fuseSignals } from "@/lib/signalFusion";
@@ -30,7 +31,12 @@ interface MarketSnapshot {
   price: number;
   changePercent: number;
   isMarketActive: boolean;
+  /** When the underlying price data was last updated, used to detect stale LIVE data. */
+  timestamp: number;
 }
+
+/** LIVE only ever becomes STALE, never falls back to DEMO or UNAVAILABLE silently. */
+type DisplaySource = "DEMO" | "LIVE" | "STALE";
 
 export default async function Home({
   searchParams,
@@ -44,6 +50,7 @@ export default async function Home({
   let candles: Candle[];
   let snapshot: MarketSnapshot;
   let error: ProviderError | null = null;
+  let displaySource: DisplaySource = source;
 
   if (source === "LIVE") {
     const [candleResult, quoteResult] = await Promise.all([getLiveXAUUSDCandles(), getLiveQuote()]);
@@ -54,8 +61,15 @@ export default async function Home({
           price: quoteResult.quote.price,
           changePercent: quoteResult.quote.changePercent,
           isMarketActive: quoteResult.quote.isMarketOpen,
+          timestamp: quoteResult.quote.timestamp,
         }
-      : { price: 0, changePercent: 0, isMarketActive: false };
+      : { price: 0, changePercent: 0, isMarketActive: false, timestamp: 0 };
+
+    if (!error && quoteResult.quote) {
+      const stale =
+        isQuoteStale(quoteResult.quote) || isCandleDataStale(candles, quoteResult.quote.isMarketOpen);
+      if (stale) displaySource = "STALE";
+    }
   } else {
     candles = DEMO_CANDLES;
     const demoSnapshot = getDemoMarketSnapshot(DEMO_CANDLES);
@@ -63,6 +77,7 @@ export default async function Home({
       price: demoSnapshot.price,
       changePercent: demoSnapshot.changePercent,
       isMarketActive: true,
+      timestamp: demoSnapshot.updatedAt,
     };
   }
 
@@ -85,7 +100,7 @@ export default async function Home({
             />
           </>
         ) : (
-          <LiveDashboard candles={candles} snapshot={snapshot} source={source} />
+          <LiveDashboard candles={candles} snapshot={snapshot} source={source} displaySource={displaySource} />
         )}
       </div>
 
@@ -99,10 +114,12 @@ function LiveDashboard({
   candles,
   snapshot,
   source,
+  displaySource,
 }: {
   candles: Candle[];
   snapshot: MarketSnapshot;
   source: "DEMO" | "LIVE";
+  displaySource: DisplaySource;
 }) {
   const strategyResults = runAllStrategies(candles, DEMO_TIMEFRAME);
   const ranking = rankCurrentMarketAlignment(strategyResults);
@@ -126,12 +143,12 @@ function LiveDashboard({
         changePercent={snapshot.changePercent}
         bias={marketBias}
         isMarketActive={snapshot.isMarketActive}
-        sourceLabel={source}
+        sourceLabel={displaySource}
       />
 
       {source === "LIVE" && (
         <div className="mt-6">
-          <LiveDataNotice />
+          <LiveDataNotice stale={displaySource === "STALE"} lastUpdatedAt={snapshot.timestamp} />
         </div>
       )}
 

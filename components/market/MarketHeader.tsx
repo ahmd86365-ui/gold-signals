@@ -1,5 +1,5 @@
 import type { MarketBias, MarketSymbol } from "@/types/trading";
-import { StatusIndicator } from "@/components/common/StatusIndicator";
+import { StatusIndicator, type StatusTone } from "@/components/common/StatusIndicator";
 
 interface MarketHeaderProps {
   symbol: MarketSymbol;
@@ -7,13 +7,19 @@ interface MarketHeaderProps {
   changePercent: number;
   bias: MarketBias;
   isMarketActive: boolean;
-  sourceLabel: "DEMO" | "LIVE";
+  sourceLabel: "DEMO" | "LIVE" | "STALE";
 }
 
 const BIAS_TEXT_COLOR: Record<MarketBias, string> = {
   BULLISH: "text-emerald-400",
   BEARISH: "text-red-400",
   NEUTRAL: "text-amber-400",
+};
+
+const SOURCE_STATUS: Record<"DEMO" | "LIVE" | "STALE", { label: string; tone: StatusTone; pulse: boolean }> = {
+  DEMO: { label: "DEMO DATA", tone: "muted", pulse: false },
+  LIVE: { label: "LIVE", tone: "gold", pulse: true },
+  STALE: { label: "STALE DATA", tone: "neutral", pulse: false },
 };
 
 export function MarketHeader({
@@ -25,7 +31,7 @@ export function MarketHeader({
   sourceLabel,
 }: MarketHeaderProps) {
   const isPositiveChange = changePercent >= 0;
-  const isLive = sourceLabel === "LIVE";
+  const status = SOURCE_STATUS[sourceLabel];
 
   return (
     <section className="border-b border-line pb-8 pt-2 sm:pt-4">
@@ -36,11 +42,7 @@ export function MarketHeader({
               {symbol}
             </p>
             <span className="text-xs text-text-muted">· Gold / US Dollar</span>
-            <StatusIndicator
-              label={isLive ? "LIVE" : "DEMO DATA"}
-              tone={isLive ? "gold" : "muted"}
-              pulse={isLive}
-            />
+            <StatusIndicator label={status.label} tone={status.tone} pulse={status.pulse} />
           </div>
 
           <div className="mt-3 flex flex-wrap items-baseline gap-4">
