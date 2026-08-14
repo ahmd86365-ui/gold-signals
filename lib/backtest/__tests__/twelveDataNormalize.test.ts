@@ -78,3 +78,39 @@ test("normalizeTwelveDataQuote: is_market_open is read as-is, not defaulted to o
   });
   assert.equal(quote.isMarketOpen, false);
 });
+
+test("normalizeTwelveDataQuote: prefers last_quote_at (Unix seconds) over the day-only datetime field", () => {
+  // Real Twelve Data /quote responses for XAU/USD return `datetime` as a bare
+  // date ("2026-08-14", no time) but a precise `last_quote_at` epoch-seconds
+  // field — using `datetime` alone made every live quote parse to midnight
+  // UTC and read as stale for the rest of the day regardless of freshness.
+  const lastQuoteAtSeconds = 1_786_715_220;
+  const quote = normalizeTwelveDataQuote({
+    symbol: "XAU/USD",
+    close: "1",
+    open: "1",
+    high: "1",
+    low: "1",
+    previous_close: "1",
+    percent_change: "0",
+    datetime: "2026-08-14",
+    last_quote_at: lastQuoteAtSeconds,
+    is_market_open: true,
+  });
+  assert.equal(quote.timestamp, lastQuoteAtSeconds * 1000);
+});
+
+test("normalizeTwelveDataQuote: falls back to the datetime field when last_quote_at is absent", () => {
+  const quote = normalizeTwelveDataQuote({
+    symbol: "XAU/USD",
+    close: "1",
+    open: "1",
+    high: "1",
+    low: "1",
+    previous_close: "1",
+    percent_change: "0",
+    datetime: "2024-01-01 13:30:00",
+    is_market_open: true,
+  });
+  assert.equal(quote.timestamp, Date.UTC(2024, 0, 1, 13, 30, 0));
+});

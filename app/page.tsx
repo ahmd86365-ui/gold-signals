@@ -7,8 +7,8 @@ import { LiveDataNotice } from "@/components/market/LiveDataNotice";
 import { LiveRefresh } from "@/components/market/LiveRefresh";
 import { ProviderErrorNotice } from "@/components/common/ProviderErrorNotice";
 import { GoldChart } from "@/components/chart/GoldChart";
-import { BestSetup } from "@/components/signal/BestSetup";
-import { StrategyTeaser } from "@/components/analysis/StrategyAlignment";
+import { SignalPanel } from "@/components/signal/SignalPanel";
+import { StrategyTransparency } from "@/components/signal/StrategyTransparency";
 import { FullAnalysis } from "@/components/analysis/FullAnalysis";
 import {
   DEMO_CANDLES,
@@ -16,15 +16,15 @@ import {
   aggregateCandles,
   getDemoMarketSnapshot,
 } from "@/lib/demo/marketData";
-import { getLiveXAUUSDCandles } from "@/lib/live/liveCandles";
+import { getLiveXAUUSDCandles, getLiveXAUUSDShortTermCandles } from "@/lib/live/liveCandles";
 import { getLiveQuote } from "@/lib/live/liveQuote";
 import { isCandleDataStale, isQuoteStale } from "@/lib/live/freshness";
 import { runAllStrategies } from "@/lib/strategies";
 import { rankCurrentMarketAlignment } from "@/lib/alignment";
-import { fuseSignals } from "@/lib/signalFusion";
-import { selectBestCurrentSetup } from "@/lib/bestSetup";
 import { classifyMarketRegime, regimeToMarketBias } from "@/lib/marketRegime";
-import type { Candle } from "@/types/trading";
+import { evaluateMarketSignal } from "@/lib/signalEngine/engine";
+import type { SignalDecision } from "@/lib/signalEngine/types";
+import type { Candle, LiveQuote, Timeframe } from "@/types/trading";
 import type { ProviderError } from "@/types/backtest";
 
 interface MarketSnapshot {
@@ -51,11 +51,20 @@ export default async function Home({
   let snapshot: MarketSnapshot;
   let error: ProviderError | null = null;
   let displaySource: DisplaySource = source;
+  let quote: LiveQuote | null = null;
+  let shortTermCandles: Candle[] = [];
 
   if (source === "LIVE") {
-    const [candleResult, quoteResult] = await Promise.all([getLiveXAUUSDCandles(), getLiveQuote()]);
+    const [candleResult, quoteResult, shortTermResult] = await Promise.all([
+      getLiveXAUUSDCandles(),
+      getLiveQuote(),
+      getLiveXAUUSDShortTermCandles(),
+    ]);
     error = candleResult.error ?? quoteResult.error;
     candles = candleResult.candles;
+    quote = quoteResult.quote;
+    // 15M is enrichment for the signal engine's multi-timeframe read only — its failure never blocks the dashboard.
+    shortTermCandles = shortTermResult.error ? [] : shortTermResult.candles;
     snapshot = quoteResult.quote
       ? {
           price: quoteResult.quote.price,
@@ -81,6 +90,13 @@ export default async function Home({
     };
   }
 
+  const candlesByTimeframe: Partial<Record<Timeframe, Candle[]>> = {
+    "1H": candles,
+    "4H": aggregateCandles(candles, 4),
+    "1D": aggregateCandles(candles, 24),
+    ...(shortTermCandles.length > 0 ? { "15M": shortTermCandles } : {}),
+  };
+
   return (
     <main className="min-h-screen bg-surface-0 text-text-primary">
       <Header />
@@ -100,7 +116,13 @@ export default async function Home({
             />
           </>
         ) : (
-          <LiveDashboard candles={candles} snapshot={snapshot} source={source} displaySource={displaySource} />
+          <LiveDashboard
+            candles={candles}
+            snapshot={snapshot}
+            source={source}
+            displaySource={displaySource}
+            signal={evaluateMarketSignal({ source, hasError: false, quote, candlesByTimeframe })}
+          />
         )}
       </div>
 
@@ -115,16 +137,18 @@ function LiveDashboard({
   snapshot,
   source,
   displaySource,
+  signal,
 }: {
   candles: Candle[];
   snapshot: MarketSnapshot;
   source: "DEMO" | "LIVE";
   displaySource: DisplaySource;
+  signal: SignalDecision;
 }) {
+  // The Full Analysis / Current Market Alignment section below is unchanged Phase 1-6
+  // behavior (its own independent strategy pass) — see components/analysis/StrategyAlignment.tsx.
   const strategyResults = runAllStrategies(candles, DEMO_TIMEFRAME);
   const ranking = rankCurrentMarketAlignment(strategyResults);
-  const fusion = fuseSignals(strategyResults);
-  const bestSetup = selectBestCurrentSetup(strategyResults, ranking, candles, DEMO_TIMEFRAME);
   const marketRegime = classifyMarketRegime(candles);
   const marketBias = regimeToMarketBias(marketRegime.regime);
   const riskLevel = marketRegime.regime === "HIGH_VOLATILITY" ? "Elevated" : "Moderate";
@@ -134,6 +158,19 @@ function LiveDashboard({
     { timeframe: "4H" as const, label: "4H", candles: aggregateCandles(candles, 4) },
     { timeframe: "1D" as const, label: "1D", candles: aggregateCandles(candles, 24) },
   ];
+
+  const chartLevels =
+    signal.risk.entry !== null &&
+    signal.risk.stopLoss !== null &&
+    signal.risk.takeProfit1 !== null &&
+    signal.risk.takeProfit2 !== null
+      ? {
+          entry: signal.risk.entry,
+          stopLoss: signal.risk.stopLoss,
+          takeProfit1: signal.risk.takeProfit1,
+          takeProfit2: signal.risk.takeProfit2,
+        }
+      : null;
 
   return (
     <>
@@ -154,20 +191,15 @@ function LiveDashboard({
 
       <section className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
         <div className="order-2 lg:order-1">
-          <GoldChart
-            series={chartSeries}
-            signal={bestSetup?.signal ?? null}
-            bias={marketBias}
-            sourceLabel={source}
-          />
+          <GoldChart series={chartSeries} levels={chartLevels} bias={marketBias} sourceLabel={source} />
         </div>
         <div className="order-1 lg:order-2">
-          <BestSetup bestSetup={bestSetup} fusion={fusion} />
+          <SignalPanel signal={signal} />
         </div>
       </section>
 
       <div className="mt-8">
-        <StrategyTeaser ranking={ranking} />
+        <StrategyTransparency evaluations={signal.strategyEvaluations} />
       </div>
 
       <div className="mt-10">
@@ -179,7 +211,7 @@ function LiveDashboard({
           session="New York"
           isSessionActive
           riskLevel={riskLevel}
-          lastAnalyzedAt={fusion.timestamp}
+          lastAnalyzedAt={signal.generatedAt}
         />
       </div>
     </>

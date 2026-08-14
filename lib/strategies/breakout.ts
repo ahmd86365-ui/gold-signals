@@ -5,8 +5,8 @@ import type {
   StrategyResult,
   Timeframe,
 } from "@/types/trading";
-import { classifyMarketRegime } from "@/lib/marketRegime";
-import type { StrategyModule } from "@/lib/strategies/types";
+import { classifyMarketRegime } from "../marketRegime.ts";
+import type { StrategyModule } from "./types.ts";
 
 export const BREAKOUT_STRATEGY_ID = "breakout";
 

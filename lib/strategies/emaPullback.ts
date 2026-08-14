@@ -5,9 +5,9 @@ import type {
   StrategyResult,
   Timeframe,
 } from "@/types/trading";
-import { calculateEMA, lastValue } from "@/lib/indicators";
-import { classifyMarketRegime } from "@/lib/marketRegime";
-import type { StrategyModule } from "@/lib/strategies/types";
+import { calculateEMA, lastValue } from "../indicators.ts";
+import { classifyMarketRegime } from "../marketRegime.ts";
+import type { StrategyModule } from "./types.ts";
 
 export const EMA_PULLBACK_STRATEGY_ID = "ema-pullback";
 

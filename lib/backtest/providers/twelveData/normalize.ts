@@ -30,6 +30,12 @@ export function normalizeTwelveDataCandles(raw: TwelveDataRawCandle[]): Candle[]
  * canonical LiveQuote. `is_market_open` is read as-is, not defaulted —
  * a malformed/missing value produces `false`, which is surfaced to the
  * UI rather than assumed open.
+ *
+ * Timestamp: prefers `last_quote_at` (Unix seconds) when present — the
+ * `datetime` field on this endpoint is day-granularity only (e.g.
+ * "2026-08-14", no time), which parses to midnight UTC and would make a
+ * genuinely fresh quote look many hours stale to lib/live/freshness.ts.
+ * Falls back to `datetime` only when `last_quote_at` is absent.
  */
 export function normalizeTwelveDataQuote(raw: TwelveDataRawQuote): LiveQuote {
   return {
@@ -41,6 +47,9 @@ export function normalizeTwelveDataQuote(raw: TwelveDataRawQuote): LiveQuote {
     low: Number(raw.low),
     previousClose: Number(raw.previous_close),
     isMarketOpen: raw.is_market_open === true,
-    timestamp: parseTwelveDataTimestamp(raw.datetime),
+    timestamp:
+      typeof raw.last_quote_at === "number"
+        ? raw.last_quote_at * 1000
+        : parseTwelveDataTimestamp(raw.datetime),
   };
 }

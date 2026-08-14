@@ -1,4 +1,4 @@
-import type { Candle, MarketBias, Signal, Timeframe } from "@/types/trading";
+import type { Candle, MarketBias, Timeframe } from "@/types/trading";
 
 interface ChartSeries {
   timeframe: Timeframe;
@@ -6,9 +6,17 @@ interface ChartSeries {
   candles: Candle[];
 }
 
+/** Just the price levels a chart needs to draw — decoupled from the full legacy Signal shape. */
+export interface ChartLevels {
+  entry: number;
+  stopLoss: number;
+  takeProfit1: number;
+  takeProfit2: number;
+}
+
 interface GoldChartProps {
   series: ChartSeries[];
-  signal: Signal | null;
+  levels: ChartLevels | null;
   bias: MarketBias;
   sourceLabel: "DEMO" | "LIVE";
 }
@@ -87,13 +95,13 @@ interface LevelLine {
 function ChartPanel({
   timeframe,
   candles,
-  signal,
+  levels,
   bias,
   sourceLabel,
 }: {
   timeframe: Timeframe;
   candles: Candle[];
-  signal: Signal | null;
+  levels: ChartLevels | null;
   bias: MarketBias;
   sourceLabel: "DEMO" | "LIVE";
 }) {
@@ -108,12 +116,12 @@ function ChartPanel({
   }
 
   const levelLines: LevelLine[] =
-    signal !== null
+    levels !== null
       ? [
-          { key: "entry", price: signal.entry, color: "#c9a961", label: "Entry" },
-          { key: "sl", price: signal.stopLoss, color: "#f87171", label: "SL" },
-          { key: "tp1", price: signal.takeProfit1, color: "#34d399", label: "TP1" },
-          { key: "tp2", price: signal.takeProfit2, color: "#34d399", label: "TP2" },
+          { key: "entry", price: levels.entry, color: "#c9a961", label: "Entry" },
+          { key: "sl", price: levels.stopLoss, color: "#f87171", label: "SL" },
+          { key: "tp1", price: levels.takeProfit1, color: "#34d399", label: "TP1" },
+          { key: "tp2", price: levels.takeProfit2, color: "#34d399", label: "TP2" },
         ]
       : [];
 
@@ -216,7 +224,7 @@ function ChartPanel({
         <path d={areaPath} fill={`url(#${gradientId})`} />
         <path d={linePath} fill="none" stroke={tone.line} strokeWidth={2} />
 
-        {signal !== null && (
+        {levels !== null && (
           <circle cx={lastPoint.x} cy={lastPoint.y} r={4} fill={tone.line} stroke="#070809" strokeWidth={1.5} />
         )}
       </svg>
@@ -239,7 +247,7 @@ function ChartPanel({
  * can replace the SVG panel per timeframe later without changing the
  * selector or the surrounding layout.
  */
-export function GoldChart({ series, signal, bias, sourceLabel }: GoldChartProps) {
+export function GoldChart({ series, levels, bias, sourceLabel }: GoldChartProps) {
   const supportedSeries = series.filter((s) => isChartTimeframe(s.timeframe)) as (ChartSeries & {
     timeframe: ChartTimeframe;
   })[];
@@ -299,7 +307,7 @@ export function GoldChart({ series, signal, bias, sourceLabel }: GoldChartProps)
             <ChartPanel
               timeframe={s.timeframe}
               candles={s.candles}
-              signal={signal}
+              levels={levels}
               bias={bias}
               sourceLabel={sourceLabel}
             />

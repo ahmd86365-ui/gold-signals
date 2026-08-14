@@ -1,8 +1,8 @@
 import type { Candle, StrategyResult, Timeframe } from "@/types/trading";
-import type { StrategyModule } from "@/lib/strategies/types";
-import { trendFollowingStrategy } from "@/lib/strategies/trendFollowing";
-import { breakoutStrategy } from "@/lib/strategies/breakout";
-import { emaPullbackStrategy } from "@/lib/strategies/emaPullback";
+import type { StrategyModule } from "./types.ts";
+import { trendFollowingStrategy } from "./trendFollowing.ts";
+import { breakoutStrategy } from "./breakout.ts";
+import { emaPullbackStrategy } from "./emaPullback.ts";
 
 /**
  * Registry of every strategy module the engine knows about. Adding a new

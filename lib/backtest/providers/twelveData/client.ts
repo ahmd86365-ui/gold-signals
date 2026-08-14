@@ -159,7 +159,14 @@ export async function fetchTwelveDataTimeSeries(
   return body.values;
 }
 
-/** Twelve Data's `/quote` response — string-valued like `/time_series`, plus a market-open flag. */
+/**
+ * Twelve Data's `/quote` response — string-valued like `/time_series`,
+ * plus a market-open flag. `datetime` is DAY-granularity only (e.g.
+ * "2026-08-14", no time component) for this endpoint — `last_quote_at`
+ * is the Unix-seconds field that actually carries the precise last-update
+ * time and is what freshness checks must use (see normalize.ts). Optional
+ * because it isn't present on every plan/response.
+ */
 export interface TwelveDataRawQuote {
   symbol: string;
   close: string;
@@ -169,6 +176,7 @@ export interface TwelveDataRawQuote {
   previous_close: string;
   percent_change: string;
   datetime: string;
+  last_quote_at?: number;
   is_market_open: boolean;
 }
 
