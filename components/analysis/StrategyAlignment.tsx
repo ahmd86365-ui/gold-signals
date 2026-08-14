@@ -1,7 +1,9 @@
+"use client";
+
 import type { AlignmentRankingEntry, StrategyResult } from "@/types/trading";
 import type { DisplaySource } from "@/lib/displaySource";
-import { describeDisplaySource } from "@/lib/displaySource";
 import { StrategyCard } from "@/components/analysis/StrategyCard";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface StrategyAlignmentProps {
   ranking: AlignmentRankingEntry[];
@@ -11,24 +13,29 @@ interface StrategyAlignmentProps {
 
 /** Full ranked breakdown with per-strategy conditions — lives in Full Analysis. */
 export function StrategyAlignment({ ranking, results, displaySource }: StrategyAlignmentProps) {
+  const t = useTranslations();
   const alignedCount = ranking.filter((entry) => entry.alignment !== "NONE").length;
+
+  const dataSourceDescription =
+    displaySource === "LIVE"
+      ? t.dataSource.describeLive
+      : displaySource === "STALE"
+        ? t.dataSource.describeStale
+        : t.dataSource.describeDemo;
 
   return (
     <div>
       <div className="mb-2 flex items-end justify-between">
         <p className="text-xs uppercase tracking-wider text-text-secondary">
-          Current Market Alignment
+          {t.strategyAlignment.title}
         </p>
-        <span className="text-xs text-text-muted">
-          {alignedCount} / {ranking.length} aligned
+        <span dir="ltr" className="text-xs text-text-muted">
+          {t.strategyAlignment.aligned(alignedCount, ranking.length)}
         </span>
       </div>
 
       <p className="mb-5 max-w-2xl text-xs leading-5 text-text-muted">
-        This ranking reflects how strongly each strategy&apos;s conditions
-        currently align with {describeDisplaySource(displaySource)}. It is not
-        a historical performance ranking and is not a claim about future
-        profitability.
+        {t.strategyAlignment.note(dataSourceDescription)}
       </p>
 
       <div className="grid gap-4 md:grid-cols-3">

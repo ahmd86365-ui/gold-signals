@@ -102,18 +102,35 @@ function scoreMarketRegime(strategyId: string, direction: MarketBias, regime: Ma
     (regime === "TRENDING_BULLISH" && direction === "BULLISH") ||
     (regime === "TRENDING_BEARISH" && direction === "BEARISH");
 
-  if (strategyId === "breakout") {
-    if (regime === "HIGH_VOLATILITY") return WEIGHTS.marketRegime;
-    if (regime === "TRENDING_BULLISH" || regime === "TRENDING_BEARISH") return 7;
-    if (regime === "RANGING") return 3;
-    return 5;
-  }
+  switch (strategyId) {
+    case "breakout":
+    case "orb-15m":
+    case "orb-30m":
+    case "atr-volatility":
+      // Volatility-breakout strategies: a genuine range expansion is most meaningful in a genuinely volatile market.
+      if (regime === "HIGH_VOLATILITY") return WEIGHTS.marketRegime;
+      if (regime === "TRENDING_BULLISH" || regime === "TRENDING_BEARISH") return 7;
+      if (regime === "RANGING") return 3;
+      return 5;
 
-  // trend-following and ema-pullback: both rely on an established trend
-  if (trendingMatchesDirection) return WEIGHTS.marketRegime;
-  if (regime === "RANGING") return 2;
-  if (regime === "HIGH_VOLATILITY") return 4;
-  return 5;
+    case "support-resistance":
+      // The inverse of a breakout strategy: a level rejection is most meaningful in a genuinely ranging market.
+      if (regime === "RANGING") return WEIGHTS.marketRegime;
+      if (regime === "HIGH_VOLATILITY") return 3;
+      if (regime === "TRENDING_BULLISH" || regime === "TRENDING_BEARISH") return 4;
+      return 5;
+
+    case "trend-following":
+    case "ema-pullback":
+    case "rsi-momentum":
+    case "macd-momentum":
+    default:
+      // Trend/momentum strategies: rely on an established trend in the same direction.
+      if (trendingMatchesDirection) return WEIGHTS.marketRegime;
+      if (regime === "RANGING") return 2;
+      if (regime === "HIGH_VOLATILITY") return 4;
+      return 5;
+  }
 }
 
 function buildScoreBreakdown(
@@ -155,6 +172,19 @@ function buildInvalidationReasons(result: StrategyResult): string[] {
       return [
         `Invalidated if price closes back ${isBullish ? "below" : "above"} the EMA20 pullback level.`,
       ];
+    case "orb-15m":
+    case "orb-30m":
+      return [`Invalidated if price closes back inside the opening range.`];
+    case "rsi-momentum":
+      return [
+        `Invalidated if RSI14 crosses back ${isBullish ? "below" : "above"} the 50 midline.`,
+      ];
+    case "macd-momentum":
+      return [`Invalidated if the MACD line crosses back ${isBullish ? "below" : "above"} its signal line.`];
+    case "support-resistance":
+      return [`Invalidated if price closes back through the tested support/resistance level.`];
+    case "atr-volatility":
+      return [`Invalidated if price closes back inside the pre-expansion range.`];
     default:
       return ["Invalidated if the underlying conditions that produced this direction no longer hold."];
   }

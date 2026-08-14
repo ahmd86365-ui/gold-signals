@@ -1,11 +1,14 @@
+"use client";
+
 import Form from "next/form";
 import type { BacktestConfig, DataSourceKind, DateRange, TakeProfitTarget } from "@/types/backtest";
-import type { StrategyModule } from "@/lib/strategies/types";
 import type { Timeframe } from "@/types/trading";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface BacktestConfigFormProps {
   action: string;
-  strategies: StrategyModule[];
+  /** Just the id/name a client component can safely receive — StrategyModule itself carries a `run` function, which can't cross the server/client boundary. */
+  strategies: { id: string; name: string }[];
   timeframeOptions: Timeframe[];
   selectedStrategyId: string;
   dataSource: DataSourceKind;
@@ -14,11 +17,11 @@ interface BacktestConfigFormProps {
 }
 
 const fieldClass =
-  "w-full rounded-lg border border-line bg-surface-1 px-3 py-2 text-sm text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+  "w-full rounded-lg border border-line bg-surface-1 px-3 py-2 text-sm text-text-primary transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 const labelClass = "text-xs uppercase tracking-wider text-text-secondary";
 
 const DATA_SOURCE_LABEL_CLASS =
-  "cursor-pointer rounded-lg border border-line px-4 py-2 text-center text-xs font-semibold uppercase tracking-wide text-text-secondary transition hover:text-text-primary peer-checked/demo:border-gold/40 peer-checked/demo:bg-gold-soft peer-checked/demo:text-gold peer-checked/real:border-gold/40 peer-checked/real:bg-gold-soft peer-checked/real:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+  "cursor-pointer rounded-lg border border-line px-4 py-2 text-center text-xs font-semibold uppercase tracking-wide text-text-secondary transition-all duration-200 hover:text-text-primary peer-checked/demo:border-gold/40 peer-checked/demo:bg-gold-soft peer-checked/demo:text-gold peer-checked/demo:shadow-[0_0_16px_-4px_var(--gold-glow)] peer-checked/real:border-gold/40 peer-checked/real:bg-gold-soft peer-checked/real:text-gold peer-checked/real:shadow-[0_0_16px_-4px_var(--gold-glow)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
 
 export function BacktestConfigForm({
   action,
@@ -29,10 +32,13 @@ export function BacktestConfigForm({
   config,
   dateRange,
 }: BacktestConfigFormProps) {
+  const t = useTranslations();
+  const s = t.backtestConfigForm;
+
   return (
-    <Form action={action} className="rounded-2xl border border-line bg-surface-1 p-5 sm:p-6">
+    <Form action={action} className="glass-panel rounded-2xl p-5 sm:p-6">
       <p className="text-xs uppercase tracking-[0.18em] text-text-secondary">
-        Backtest Configuration
+        {s.kicker}
       </p>
 
       {/*
@@ -61,18 +67,16 @@ export function BacktestConfigForm({
           className="peer/real sr-only"
         />
         <label htmlFor="data-source-demo" className={DATA_SOURCE_LABEL_CLASS}>
-          Demo Data
+          {s.demoData}
         </label>
         <label htmlFor="data-source-real" className={DATA_SOURCE_LABEL_CLASS}>
-          Real Historical Data
+          {s.realHistoricalData}
         </label>
-        <span className="text-[11px] text-text-muted">
-          Real historical data requires TWELVE_DATA_API_KEY on the server.
-        </span>
+        <span className="text-[11px] text-text-muted">{s.requiresKey}</span>
 
         <div className="mt-1 hidden w-full grid-cols-2 gap-4 peer-checked/real:grid sm:w-auto sm:flex-1">
           <label className="block">
-            <span className={labelClass}>Start Date</span>
+            <span className={labelClass}>{s.startDate}</span>
             <input
               type="date"
               name="startDate"
@@ -81,7 +85,7 @@ export function BacktestConfigForm({
             />
           </label>
           <label className="block">
-            <span className={labelClass}>End Date</span>
+            <span className={labelClass}>{s.endDate}</span>
             <input
               type="date"
               name="endDate"
@@ -94,18 +98,18 @@ export function BacktestConfigForm({
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <label className="block">
-          <span className={labelClass}>Strategy</span>
+          <span className={labelClass}>{s.strategy}</span>
           <select name="strategy" defaultValue={selectedStrategyId} className={`mt-1 ${fieldClass}`}>
             {strategies.map((strategy) => (
               <option key={strategy.id} value={strategy.id}>
-                {strategy.name}
+                {t.strategyNames[strategy.id as keyof typeof t.strategyNames] ?? strategy.name}
               </option>
             ))}
           </select>
         </label>
 
         <label className="block">
-          <span className={labelClass}>Timeframe</span>
+          <span className={labelClass}>{s.timeframe}</span>
           <select name="timeframe" defaultValue={config.timeframe} className={`mt-1 ${fieldClass}`}>
             {timeframeOptions.map((timeframe) => (
               <option key={timeframe} value={timeframe}>
@@ -116,7 +120,7 @@ export function BacktestConfigForm({
         </label>
 
         <label className="block">
-          <span className={labelClass}>Take-Profit Target</span>
+          <span className={labelClass}>{s.takeProfitTarget}</span>
           <select
             name="tpTarget"
             defaultValue={config.takeProfitTarget}
@@ -131,7 +135,7 @@ export function BacktestConfigForm({
         </label>
 
         <label className="block">
-          <span className={labelClass}>Initial Capital ($)</span>
+          <span className={labelClass}>{s.initialCapital}</span>
           <input
             type="number"
             name="capital"
@@ -143,7 +147,7 @@ export function BacktestConfigForm({
         </label>
 
         <label className="block">
-          <span className={labelClass}>Risk Per Trade (%)</span>
+          <span className={labelClass}>{s.riskPerTrade}</span>
           <input
             type="number"
             name="risk"
@@ -156,7 +160,7 @@ export function BacktestConfigForm({
         </label>
 
         <label className="block">
-          <span className={labelClass}>Spread ($/oz)</span>
+          <span className={labelClass}>{s.spread}</span>
           <input
             type="number"
             name="spread"
@@ -168,7 +172,7 @@ export function BacktestConfigForm({
         </label>
 
         <label className="block">
-          <span className={labelClass}>Slippage ($/oz)</span>
+          <span className={labelClass}>{s.slippage}</span>
           <input
             type="number"
             name="slippage"
@@ -180,7 +184,7 @@ export function BacktestConfigForm({
         </label>
 
         <label className="block">
-          <span className={labelClass}>Commission ($/trade)</span>
+          <span className={labelClass}>{s.commission}</span>
           <input
             type="number"
             name="commission"
@@ -194,16 +198,12 @@ export function BacktestConfigForm({
 
       <button
         type="submit"
-        className="mt-5 rounded-lg bg-gold px-5 py-2.5 text-sm font-semibold text-surface-0 transition hover:bg-gold-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        className="mt-5 rounded-lg bg-gold px-5 py-2.5 text-sm font-semibold text-surface-0 transition-all duration-200 hover:-translate-y-0.5 hover:bg-gold-strong hover:shadow-[0_8px_24px_-8px_var(--gold-glow)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
       >
-        Run Backtest
+        {s.runBacktest}
       </button>
 
-      <p className="mt-3 text-[11px] text-text-muted">
-        Demo Data supports 1H / 4H / 1D only (other selections fall back to
-        1H). Costs default to zero and are never hidden — configure spread,
-        slippage and commission above to model realistic assumptions.
-      </p>
+      <p className="mt-3 text-[11px] text-text-muted">{s.footnote}</p>
     </Form>
   );
 }

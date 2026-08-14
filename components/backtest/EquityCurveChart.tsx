@@ -1,4 +1,7 @@
+"use client";
+
 import type { EquityPoint } from "@/types/backtest";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface EquityCurveChartProps {
   equityCurve: EquityPoint[];
@@ -20,10 +23,12 @@ function formatDate(timestamp: number): string {
 }
 
 export function EquityCurveChart({ equityCurve, initialCapital }: EquityCurveChartProps) {
+  const t = useTranslations();
+
   if (equityCurve.length < 2) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-xl border border-line bg-surface-1 text-sm text-text-muted">
-        Not enough trades to plot an equity curve.
+      <div className="glass-panel flex h-48 items-center justify-center rounded-xl text-sm text-text-muted">
+        {t.equityCurveChart.notEnoughTrades}
       </div>
     );
   }
@@ -53,10 +58,10 @@ export function EquityCurveChart({ equityCurve, initialCapital }: EquityCurveCha
   });
 
   return (
-    <div className="rounded-xl border border-line bg-surface-1 p-3 sm:p-4">
+    <div className="glass-panel rounded-xl p-3 sm:p-4" dir="ltr">
       <svg
         role="img"
-        aria-label="Backtest equity curve"
+        aria-label={t.equityCurveChart.ariaLabel}
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
         preserveAspectRatio="none"
         className="h-48 w-full sm:h-56"

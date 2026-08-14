@@ -1,4 +1,7 @@
+"use client";
+
 import type { Candle, MarketBias, Timeframe } from "@/types/trading";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface ChartSeries {
   timeframe: Timeframe;
@@ -38,9 +41,9 @@ const PEER_INPUT_CLASS: Record<ChartTimeframe, string> = {
 };
 
 const PEER_LABEL_CLASS: Record<ChartTimeframe, string> = {
-  "1H": "cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-text-secondary transition hover:text-text-primary peer-checked/tf1h:bg-gold-soft peer-checked/tf1h:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
-  "4H": "cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-text-secondary transition hover:text-text-primary peer-checked/tf4h:bg-gold-soft peer-checked/tf4h:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
-  "1D": "cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-text-secondary transition hover:text-text-primary peer-checked/tf1d:bg-gold-soft peer-checked/tf1d:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
+  "1H": "cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-text-secondary transition-colors duration-200 hover:text-text-primary peer-checked/tf1h:bg-gold-soft peer-checked/tf1h:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
+  "4H": "cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-text-secondary transition-colors duration-200 hover:text-text-primary peer-checked/tf4h:bg-gold-soft peer-checked/tf4h:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
+  "1D": "cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-medium text-text-secondary transition-colors duration-200 hover:text-text-primary peer-checked/tf1d:bg-gold-soft peer-checked/tf1d:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold",
 };
 
 const PEER_PANEL_CLASS: Record<ChartTimeframe, string> = {
@@ -105,12 +108,13 @@ function ChartPanel({
   bias: MarketBias;
   sourceLabel: "DEMO" | "LIVE";
 }) {
+  const t = useTranslations();
   const bars = candles.slice(-MAX_POINTS);
 
   if (bars.length < 2) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-line bg-surface-1 text-sm text-text-muted sm:h-80">
-        Insufficient market data for the chart.
+      <div className="flex h-72 items-center justify-center rounded-2xl bg-surface-2/25 text-sm text-text-muted sm:h-[26rem]">
+        {t.chart.insufficientData}
       </div>
     );
   }
@@ -118,10 +122,10 @@ function ChartPanel({
   const levelLines: LevelLine[] =
     levels !== null
       ? [
-          { key: "entry", price: levels.entry, color: "#c9a961", label: "Entry" },
-          { key: "sl", price: levels.stopLoss, color: "#f87171", label: "SL" },
-          { key: "tp1", price: levels.takeProfit1, color: "#34d399", label: "TP1" },
-          { key: "tp2", price: levels.takeProfit2, color: "#34d399", label: "TP2" },
+          { key: "entry", price: levels.entry, color: "#c9a961", label: t.chart.entryShort },
+          { key: "sl", price: levels.stopLoss, color: "#f87171", label: t.chart.slShort },
+          { key: "tp1", price: levels.takeProfit1, color: "#34d399", label: t.chart.tp1Short },
+          { key: "tp2", price: levels.takeProfit2, color: "#34d399", label: t.chart.tp2Short },
         ]
       : [];
 
@@ -157,20 +161,29 @@ function ChartPanel({
   const gradientId = `gold-chart-fill-${timeframe}`;
   const lastPoint = linePoints[linePoints.length - 1];
 
+  const glowFilterId = `gold-chart-glow-${timeframe}`;
+
   return (
-    <div className="rounded-xl border border-line bg-surface-1 p-3 sm:p-4">
+    <div className="rounded-2xl bg-surface-2/25 p-3 sm:p-6" dir="ltr">
       <svg
         role="img"
-        aria-label={`${sourceLabel === "LIVE" ? "Live" : "Demo"} XAUUSD ${timeframe} price chart`}
+        aria-label={t.chart.ariaLabel(sourceLabel === "LIVE" ? t.chart.liveWord : t.chart.demoWord, timeframe)}
         viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
         preserveAspectRatio="none"
-        className="h-64 w-full sm:h-80"
+        className="h-72 w-full sm:h-[26rem]"
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={tone.fillTop} />
             <stop offset="100%" stopColor="rgba(0,0,0,0)" />
           </linearGradient>
+          <filter id={glowFilterId} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
 
         {gridLines.map((grid) => (
@@ -222,10 +235,25 @@ function ChartPanel({
         })}
 
         <path d={areaPath} fill={`url(#${gradientId})`} />
-        <path d={linePath} fill="none" stroke={tone.line} strokeWidth={2} />
+        <path
+          d={linePath}
+          fill="none"
+          stroke={tone.line}
+          strokeWidth={2}
+          strokeLinejoin="round"
+          filter={`url(#${glowFilterId})`}
+        />
 
         {levels !== null && (
-          <circle cx={lastPoint.x} cy={lastPoint.y} r={4} fill={tone.line} stroke="#070809" strokeWidth={1.5} />
+          <circle
+            cx={lastPoint.x}
+            cy={lastPoint.y}
+            r={4.5}
+            fill={tone.line}
+            stroke="#070809"
+            strokeWidth={1.5}
+            filter={`url(#${glowFilterId})`}
+          />
         )}
       </svg>
 
@@ -248,12 +276,13 @@ function ChartPanel({
  * selector or the surrounding layout.
  */
 export function GoldChart({ series, levels, bias, sourceLabel }: GoldChartProps) {
+  const t = useTranslations();
   const supportedSeries = series.filter((s) => isChartTimeframe(s.timeframe)) as (ChartSeries & {
     timeframe: ChartTimeframe;
   })[];
 
   return (
-    <div className="rounded-2xl border border-line bg-surface-1 p-4 sm:p-5">
+    <div className="relative">
       {/*
        * Every element below (title, disabled hints, radio inputs, labels,
        * panels) shares this single flex parent on purpose: Tailwind's
@@ -262,12 +291,12 @@ export function GoldChart({ series, levels, bias, sourceLabel }: GoldChartProps)
        * and the panel they reveal all have to live at one flat level.
        */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <div className="mr-auto">
+        <div className="me-auto">
           <p className="text-xs uppercase tracking-[0.18em] text-text-secondary">
-            XAUUSD Chart
+            {t.chart.title}
           </p>
           <p className="mt-1 text-[11px] text-text-muted">
-            {sourceLabel === "LIVE" ? "Live data · Twelve Data" : "Demo data · not real-time"}
+            {sourceLabel === "LIVE" ? t.chart.liveSubtitle : t.chart.demoSubtitle}
           </p>
         </div>
 
@@ -275,7 +304,7 @@ export function GoldChart({ series, levels, bias, sourceLabel }: GoldChartProps)
           <span
             key={label}
             aria-disabled="true"
-            title="Requires higher-resolution demo data (not yet available)"
+            title={t.chart.disabledTimeframeHint}
             className="cursor-not-allowed rounded-md px-2.5 py-1 text-[11px] font-medium text-text-muted/50"
           >
             {label}

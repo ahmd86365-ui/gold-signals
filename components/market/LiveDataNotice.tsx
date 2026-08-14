@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "@/lib/i18n/useTranslations";
+
 interface LiveDataNoticeProps {
   stale?: boolean;
   lastUpdatedAt?: number;
@@ -16,34 +20,26 @@ function formatUpdatedAt(timestamp: number): string {
 }
 
 export function LiveDataNotice({ stale = false, lastUpdatedAt }: LiveDataNoticeProps) {
+  const t = useTranslations();
+  const updatedAt = lastUpdatedAt ? formatUpdatedAt(lastUpdatedAt) : null;
+
   if (stale) {
     return (
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3">
+      <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-4 py-3 backdrop-blur-sm">
         <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-          Stale Live Data
+          {t.liveDataNotice.staleTitle}
         </p>
-        <p className="mt-1 text-xs leading-5 text-text-secondary">
-          The last Twelve Data update
-          {lastUpdatedAt ? ` (${formatUpdatedAt(lastUpdatedAt)})` : ""} is older than expected
-          for an open market. Prices and strategy signals below may not reflect current
-          conditions — this is not labeled LIVE until a fresh update arrives.
-        </p>
+        <p className="mt-1 text-xs leading-5 text-text-secondary">{t.liveDataNotice.staleBody(updatedAt)}</p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-gold/20 bg-gold-soft px-4 py-3">
+    <div className="rounded-xl border border-gold/20 bg-gold-soft px-4 py-3 backdrop-blur-sm">
       <p className="text-xs font-semibold uppercase tracking-wider text-gold">
-        Live XAU/USD Data
+        {t.liveDataNotice.liveTitle}
       </p>
-      <p className="mt-1 text-xs leading-5 text-text-secondary">
-        Real XAU/USD spot price and recent candles from Twelve Data,
-        refreshed periodically — not a broker feed, not investment advice,
-        and strategy signals below are computed live from this data with
-        no guarantee of future performance.
-        {lastUpdatedAt ? ` Last updated ${formatUpdatedAt(lastUpdatedAt)}.` : ""}
-      </p>
+      <p className="mt-1 text-xs leading-5 text-text-secondary">{t.liveDataNotice.liveBody(updatedAt)}</p>
     </div>
   );
 }

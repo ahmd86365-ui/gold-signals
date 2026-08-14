@@ -1,18 +1,13 @@
+"use client";
+
 import type { BacktestTrade } from "@/types/backtest";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface TradeHistoryTableProps {
   trades: BacktestTrade[];
-  strategyName: string;
+  strategyId: string;
   maxRows?: number;
 }
-
-const EXIT_REASON_LABEL: Record<BacktestTrade["exitReason"], string> = {
-  TP1: "TP1",
-  TP2: "TP2",
-  STOP_LOSS: "Stop Loss",
-  SIGNAL_INVALIDATED: "Invalidated",
-  END_OF_DATA: "End of Data",
-};
 
 const RESULT_COLOR: Record<BacktestTrade["result"], string> = {
   WIN: "text-emerald-400",
@@ -31,11 +26,15 @@ function formatDate(timestamp: number): string {
   });
 }
 
-export function TradeHistoryTable({ trades, strategyName, maxRows = 50 }: TradeHistoryTableProps) {
+export function TradeHistoryTable({ trades, strategyId, maxRows = 50 }: TradeHistoryTableProps) {
+  const t = useTranslations();
+  const s = t.tradeHistoryTable;
+  const strategyName = t.strategyNames[strategyId as keyof typeof t.strategyNames] ?? strategyId;
+
   if (trades.length === 0) {
     return (
-      <div className="rounded-xl border border-line bg-surface-1 p-6 text-center text-sm text-text-muted">
-        No trades to display.
+      <div className="glass-panel rounded-xl p-6 text-center text-sm text-text-muted">
+        {s.noTrades}
       </div>
     );
   }
@@ -45,32 +44,30 @@ export function TradeHistoryTable({ trades, strategyName, maxRows = 50 }: TradeH
   return (
     <div>
       {trades.length > maxRows && (
-        <p className="mb-2 text-xs text-text-muted">
-          Showing the most recent {maxRows} of {trades.length} trades.
-        </p>
+        <p className="mb-2 text-xs text-text-muted">{s.showingRecent(maxRows, trades.length)}</p>
       )}
-      <div className="overflow-x-auto rounded-xl border border-line">
+      <div className="glass-panel overflow-x-auto rounded-xl">
         <table className="w-full min-w-[860px] border-collapse text-sm">
           <thead>
-            <tr className="border-b border-line bg-surface-1 text-start text-[11px] uppercase tracking-wider text-text-secondary">
-              <th className="px-3 py-2 font-medium">Date</th>
-              <th className="px-3 py-2 font-medium">Strategy</th>
-              <th className="px-3 py-2 font-medium">Direction</th>
-              <th className="px-3 py-2 font-medium">Entry</th>
-              <th className="px-3 py-2 font-medium">Exit</th>
-              <th className="px-3 py-2 font-medium">SL</th>
-              <th className="px-3 py-2 font-medium">TP</th>
-              <th className="px-3 py-2 font-medium">R</th>
-              <th className="px-3 py-2 font-medium">P&amp;L</th>
-              <th className="px-3 py-2 font-medium">Result</th>
-              <th className="px-3 py-2 font-medium">Exit Reason</th>
+            <tr className="border-b border-line bg-surface-1/60 text-start text-[11px] uppercase tracking-wider text-text-secondary">
+              <th className="px-3 py-2 font-medium">{s.date}</th>
+              <th className="px-3 py-2 font-medium">{s.strategy}</th>
+              <th className="px-3 py-2 font-medium">{s.direction}</th>
+              <th className="px-3 py-2 font-medium">{s.entry}</th>
+              <th className="px-3 py-2 font-medium">{s.exit}</th>
+              <th className="px-3 py-2 font-medium">{s.sl}</th>
+              <th className="px-3 py-2 font-medium">{s.tp}</th>
+              <th className="px-3 py-2 font-medium">{s.r}</th>
+              <th className="px-3 py-2 font-medium">{s.pnl}</th>
+              <th className="px-3 py-2 font-medium">{s.result}</th>
+              <th className="px-3 py-2 font-medium">{s.exitReason}</th>
             </tr>
           </thead>
           <tbody>
             {shown.map((trade) => (
               <tr
                 key={`${trade.entryTime}-${trade.exitTime}`}
-                className="border-b border-line/60 text-text-secondary last:border-b-0"
+                className="border-b border-line/60 text-text-secondary transition-colors duration-150 last:border-b-0 hover:bg-white/[0.03]"
               >
                 <td className="px-3 py-2 whitespace-nowrap text-text-primary">
                   {formatDate(trade.entryTime)}
@@ -83,24 +80,24 @@ export function TradeHistoryTable({ trades, strategyName, maxRows = 50 }: TradeH
                 >
                   {trade.direction}
                 </td>
-                <td className="px-3 py-2">${trade.entryPrice.toFixed(2)}</td>
-                <td className="px-3 py-2">${trade.exitPrice.toFixed(2)}</td>
-                <td className="px-3 py-2">${trade.stopLoss.toFixed(2)}</td>
-                <td className="px-3 py-2">
+                <td className="px-3 py-2 tabular-nums">${trade.entryPrice.toFixed(2)}</td>
+                <td className="px-3 py-2 tabular-nums">${trade.exitPrice.toFixed(2)}</td>
+                <td className="px-3 py-2 tabular-nums">${trade.stopLoss.toFixed(2)}</td>
+                <td className="px-3 py-2 tabular-nums">
                   ${(trade.exitReason === "TP2" ? trade.takeProfit2 : trade.takeProfit1).toFixed(2)}
                 </td>
-                <td className="px-3 py-2">
+                <td className="px-3 py-2 tabular-nums">
                   {trade.rMultiple >= 0 ? "+" : ""}
                   {trade.rMultiple.toFixed(2)}R
                 </td>
-                <td className={`px-3 py-2 font-medium ${RESULT_COLOR[trade.result]}`}>
+                <td className={`px-3 py-2 font-medium tabular-nums ${RESULT_COLOR[trade.result]}`}>
                   {trade.pnl >= 0 ? "+" : "-"}${Math.abs(trade.pnl).toFixed(2)}
                 </td>
                 <td className={`px-3 py-2 font-medium ${RESULT_COLOR[trade.result]}`}>
                   {trade.result}
                 </td>
                 <td className="px-3 py-2 whitespace-nowrap">
-                  {EXIT_REASON_LABEL[trade.exitReason]}
+                  {s.exitReasons[trade.exitReason]}
                 </td>
               </tr>
             ))}

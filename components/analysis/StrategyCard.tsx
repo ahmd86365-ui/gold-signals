@@ -1,5 +1,8 @@
+"use client";
+
 import type { AlignmentLabel, MarketBias, Timeframe } from "@/types/trading";
 import { Badge, type BadgeTone } from "@/components/common/Badge";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface StrategyCardProps {
   rank: number;
@@ -33,30 +36,31 @@ export function StrategyCard({
   alignment,
   reasons,
 }: StrategyCardProps) {
+  const t = useTranslations();
   return (
-    <div className="rounded-xl border border-line bg-surface-1 p-5">
+    <div className="glass-panel rounded-xl p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-line-strong">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-xs text-text-muted">#{rank}</p>
+          <p className="text-xs text-text-muted" dir="ltr">#{rank}</p>
           <p className="mt-0.5 font-medium">{name}</p>
           <p className="mt-1 text-xs text-text-secondary">
-            {timeframe} · {direction}
+            {timeframe} · {t.bias[direction]}
           </p>
         </div>
 
-        <Badge tone={ALIGNMENT_TONE[alignment]}>{alignment}</Badge>
+        <Badge tone={ALIGNMENT_TONE[alignment]}>{t.alignment[alignment]}</Badge>
       </div>
 
       <div className="mt-5 flex items-end justify-between">
         <div>
-          <p className="text-xs text-text-muted">Signal Score</p>
-          <p className="mt-1 text-2xl font-semibold">{score}</p>
+          <p className="text-xs text-text-muted">{t.strategyCard.signalScore}</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums" dir="ltr">{score}</p>
         </div>
       </div>
 
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/5">
         <div
-          className={`h-full rounded-full ${DIRECTION_BAR[direction]}`}
+          className={`h-full rounded-full transition-[width] duration-700 ease-out ${DIRECTION_BAR[direction]}`}
           style={{ width: `${score}%` }}
         />
       </div>

@@ -1,12 +1,13 @@
-import { MarketHeader } from "@/components/market/MarketHeader";
 import { DataSourceToggle } from "@/components/market/DataSourceToggle";
-import { LiveDataNotice } from "@/components/market/LiveDataNotice";
 import { LiveRefresh } from "@/components/market/LiveRefresh";
 import { ProviderErrorNotice } from "@/components/common/ProviderErrorNotice";
-import { GoldChart } from "@/components/chart/GoldChart";
-import { SignalPanel } from "@/components/signal/SignalPanel";
-import { StrategyTransparency } from "@/components/signal/StrategyTransparency";
 import { FullAnalysis } from "@/components/analysis/FullAnalysis";
+import { Hero } from "@/components/sections/Hero";
+import { MarketIntelligenceSection } from "@/components/sections/MarketIntelligenceSection";
+import { SignalEngineSection } from "@/components/sections/SignalEngineSection";
+import { StrategiesSection } from "@/components/sections/StrategiesSection";
+import { BacktestTeaserSection } from "@/components/sections/BacktestTeaserSection";
+import { LiveDataSection } from "@/components/sections/LiveDataSection";
 import {
   DEMO_CANDLES,
   DEMO_TIMEFRAME,
@@ -97,17 +98,13 @@ export default async function Home({
       {source === "LIVE" && <LiveRefresh />}
 
       <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 sm:pt-8 md:pb-12">
-        <div className="mb-4">
+        <div className="mb-2">
           <DataSourceToggle active={source} />
         </div>
 
         {error ? (
           <>
-            <ProviderErrorNotice
-              error={error}
-              title="LIVE DATA UNAVAILABLE"
-              fallbackHint="This does not fall back to demo data automatically — switch to Demo Data above if you want to continue exploring with simulated candles instead."
-            />
+            <ProviderErrorNotice error={error} context="live" />
           </>
         ) : (
           <LiveDashboard
@@ -142,7 +139,7 @@ function LiveDashboard({
   const ranking = rankCurrentMarketAlignment(strategyResults);
   const marketRegime = classifyMarketRegime(candles);
   const marketBias = regimeToMarketBias(marketRegime.regime);
-  const riskLevel = marketRegime.regime === "HIGH_VOLATILITY" ? "Elevated" : "Moderate";
+  const riskLevel: "ELEVATED" | "MODERATE" = marketRegime.regime === "HIGH_VOLATILITY" ? "ELEVATED" : "MODERATE";
 
   const chartSeries = [
     { timeframe: "1H" as const, label: "1H", candles },
@@ -165,47 +162,47 @@ function LiveDashboard({
 
   return (
     <>
-      <MarketHeader
+      <Hero
         symbol="XAUUSD"
         price={snapshot.price}
         changePercent={snapshot.changePercent}
         bias={marketBias}
         isMarketActive={snapshot.isMarketActive}
-        sourceLabel={displaySource}
+        displaySource={displaySource}
+        signalDirection={signal.direction}
+        signalQuality={signal.quality}
       />
 
-      {source === "LIVE" && (
-        <div className="mt-6">
-          <LiveDataNotice stale={displaySource === "STALE"} lastUpdatedAt={snapshot.timestamp} />
-        </div>
-      )}
+      <MarketIntelligenceSection
+        regime={marketRegime.regime}
+        regimeReasons={marketRegime.reasons}
+        marketCondition={signal.marketCondition}
+        displaySource={displaySource}
+      />
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
-        <div className="order-2 lg:order-1">
-          <GoldChart series={chartSeries} levels={chartLevels} bias={marketBias} sourceLabel={source} />
-        </div>
-        <div className="order-1 lg:order-2">
-          <SignalPanel signal={signal} />
-        </div>
-      </section>
+      <SignalEngineSection
+        chartSeries={chartSeries}
+        chartLevels={chartLevels}
+        marketBias={marketBias}
+        source={source}
+        signal={signal}
+      />
 
-      <div className="mt-8">
-        <StrategyTransparency evaluations={signal.strategyEvaluations} />
-      </div>
+      <StrategiesSection evaluations={signal.strategyEvaluations} />
 
-      <div className="mt-10">
-        <FullAnalysis
-          regime={marketRegime.regime}
-          regimeReasons={marketRegime.reasons}
-          ranking={ranking}
-          results={strategyResults}
-          session="New York"
-          isSessionActive
-          riskLevel={riskLevel}
-          lastAnalyzedAt={signal.generatedAt}
-          displaySource={displaySource}
-        />
-      </div>
+      <BacktestTeaserSection />
+
+      <LiveDataSection source={source} displaySource={displaySource} lastUpdatedAt={snapshot.timestamp} />
+
+      <FullAnalysis
+        ranking={ranking}
+        results={strategyResults}
+        session="New York"
+        isSessionActive
+        riskLevel={riskLevel}
+        lastAnalyzedAt={signal.generatedAt}
+        displaySource={displaySource}
+      />
     </>
   );
 }

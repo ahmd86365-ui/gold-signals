@@ -1,5 +1,8 @@
+"use client";
+
 import type { StrategyEvaluation, StrategyEvaluationState } from "@/lib/signalEngine/types";
 import { Badge, type BadgeTone } from "@/components/common/Badge";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 const STATE_TONE: Record<StrategyEvaluationState, BadgeTone> = {
   BUY: "bullish",
@@ -7,37 +10,63 @@ const STATE_TONE: Record<StrategyEvaluationState, BadgeTone> = {
   NO_TRADE: "muted",
 };
 
-const STATE_LABEL: Record<StrategyEvaluationState, string> = {
-  BUY: "BUY",
-  SELL: "SELL",
-  NO_TRADE: "NO TRADE",
+const SCORE_BAR_TONE: Record<StrategyEvaluationState, string> = {
+  BUY: "from-emerald-500 to-emerald-400",
+  SELL: "from-red-500 to-red-400",
+  NO_TRADE: "from-gold-strong to-gold",
 };
 
 /**
- * Compact per-strategy transparency table (AGENTS.md Phase 7 §16) — reads
- * directly from the signal engine's StrategyEvaluation[], never
- * recomputing direction or quality itself.
+ * Compact per-strategy transparency, presented as interactive tiles
+ * (AGENTS.md Phase 7 §16) — reads directly from the signal engine's
+ * StrategyEvaluation[], never recomputing direction or quality itself.
+ * Hovering or focusing a tile reveals its statusReason/top reason via a
+ * pure-CSS grid-rows transition — no JS state, keyboard-accessible via
+ * :focus-visible on the tile itself.
  */
 export function StrategyTransparency({ evaluations }: { evaluations: StrategyEvaluation[] }) {
+  const t = useTranslations();
   return (
-    <div className="rounded-xl border border-line bg-surface-1 p-5">
-      <p className="text-xs uppercase tracking-wider text-text-secondary">Strategy Transparency</p>
-      <p className="mt-1 text-sm text-text-secondary">Why each strategy is or isn&apos;t currently preferred</p>
+    <div className="grid gap-4 sm:grid-cols-3">
+      {evaluations.map((evaluation) => {
+        const strategyName =
+          t.strategyNames[evaluation.strategyId as keyof typeof t.strategyNames] ?? evaluation.strategyName;
+        return (
+          <div
+            key={evaluation.strategyId}
+            tabIndex={0}
+            className="group glass-panel relative rounded-xl p-5 outline-none transition-all duration-300 hover:-translate-y-1 hover:border-line-strong focus-visible:-translate-y-1 focus-visible:border-gold/40"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-medium text-text-primary">{strategyName}</p>
+              <Badge tone={STATE_TONE[evaluation.state]}>{t.strategyState[evaluation.state]}</Badge>
+            </div>
 
-      <ul className="mt-4 divide-y divide-line">
-        {evaluations.map((evaluation) => (
-          <li key={evaluation.strategyId} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div className="min-w-0">
-              <p className="font-medium text-text-primary">{evaluation.strategyName}</p>
-              <p className="mt-0.5 text-xs text-text-muted">{evaluation.statusReason}</p>
+            <p className="mt-4 text-3xl font-semibold tabular-nums text-text-primary" dir="ltr">
+              {evaluation.score}
+              <span className="text-sm font-normal text-text-muted"> / 100</span>
+            </p>
+
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/5">
+              <div
+                className={`h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out ${SCORE_BAR_TONE[evaluation.state]}`}
+                style={{ width: `${evaluation.score}%` }}
+              />
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-semibold text-text-secondary">{evaluation.score} / 100</span>
-              <Badge tone={STATE_TONE[evaluation.state]}>{STATE_LABEL[evaluation.state]}</Badge>
+
+            <div className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-300 ease-out group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]">
+              <div className="overflow-hidden">
+                <p className="mt-4 border-t border-line/60 pt-3 text-xs leading-5 text-text-secondary">
+                  {evaluation.statusReason}
+                </p>
+                <p className="mt-2 text-[11px] uppercase tracking-wider text-text-muted">
+                  {t.strategyTransparency.risk} <span className="text-text-secondary">{t.riskLevel[evaluation.riskLevel]}</span>
+                </p>
+              </div>
             </div>
-          </li>
-        ))}
-      </ul>
+          </div>
+        );
+      })}
     </div>
   );
 }

@@ -15,14 +15,14 @@ export function Metric({
 }: MetricProps) {
   return (
     <div
-      className={`flex items-center justify-between py-3 ${
-        withDivider ? "border-b border-line" : ""
+      className={`flex items-center justify-between py-3 transition-colors duration-200 ${
+        withDivider ? "border-b border-line/70" : ""
       }`}
     >
       <span className="text-xs uppercase tracking-wider text-text-secondary">
         {label}
       </span>
-      <span className={`font-medium ${valueClassName}`}>{value}</span>
+      <span className={`text-[15px] font-medium tabular-nums ${valueClassName}`}>{value}</span>
     </div>
   );
 }

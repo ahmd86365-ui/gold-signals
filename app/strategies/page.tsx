@@ -1,6 +1,11 @@
-import Link from "next/link";
 import { DemoBacktestNotice } from "@/components/backtest/DemoBacktestNotice";
 import { StrategyRankingTable, type SortKey } from "@/components/backtest/StrategyRankingTable";
+import { Reveal } from "@/components/motion/Reveal";
+import {
+  StrategiesPageIntro,
+  StrategiesPageAssumptions,
+  StrategiesPageFooterNote,
+} from "@/components/sections/StrategiesPageText";
 import { STRATEGY_MODULES } from "@/lib/strategies";
 import { demoMarketDataProvider } from "@/lib/backtest/dataProvider";
 import { compareStrategies } from "@/lib/backtest/compare";
@@ -50,62 +55,33 @@ export default async function StrategiesPage({
   const { ranking } = await compareStrategies(ACTIVE_STRATEGIES, demoMarketDataProvider, config);
   const sorted = sortRanking(ranking, sortBy);
 
-  const buildSortHref = (key: SortKey) => {
-    const url = new URLSearchParams();
-    url.set("timeframe", config.timeframe);
-    url.set("sort", key);
-    return `/strategies?${url.toString()}`;
-  };
-
   return (
     <div className="mx-auto max-w-7xl px-5 pb-24 pt-6 sm:px-6 sm:pt-8 md:pb-12">
-        <div className="border-b border-line pb-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-text-secondary">
-            Advanced · Strategies
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold">Strategy Ranking</h1>
-          <p className="mt-2 max-w-2xl text-sm text-text-secondary">
-            Ranked by <strong className="text-text-primary">historical</strong>{" "}
-            performance from demo backtests — a distinct concept from{" "}
-            <Link
-              href="/#full-analysis"
-              className="text-gold underline-offset-2 hover:underline"
-            >
-              Current Market Alignment
-            </Link>{" "}
-            on the homepage, which measures fit with today&apos;s conditions
-            only and carries no notion of past results. Never treat one as
-            the other.
-          </p>
-        </div>
+      <Reveal>
+        <StrategiesPageIntro />
+      </Reveal>
 
-        <div className="mt-6">
-          <DemoBacktestNotice />
-        </div>
+      <Reveal delay={100} className="mt-6">
+        <DemoBacktestNotice />
+      </Reveal>
 
-        <p className="mt-6 text-xs leading-5 text-text-muted">
-          All strategies tested under identical assumptions: {config.timeframe}{" "}
-          timeframe, ${config.risk.initialCapital.toLocaleString()} capital,{" "}
-          {config.risk.riskPerTradePct}% risk per trade, spread $
-          {config.costs.spread.toFixed(2)}/oz, slippage $
-          {config.costs.slippage.toFixed(2)}/oz, commission $
-          {config.costs.commissionPerTrade.toFixed(2)}/trade. A minimum of{" "}
-          {MINIMUM_TRADES_FOR_RANKING} trades is required before a strategy
-          is shown with a ranked status rather than INSUFFICIENT SAMPLE.
-        </p>
+      <StrategiesPageAssumptions
+        timeframe={config.timeframe}
+        capital={config.risk.initialCapital.toLocaleString()}
+        riskPct={config.risk.riskPerTradePct}
+        spread={config.costs.spread.toFixed(2)}
+        slippage={config.costs.slippage.toFixed(2)}
+        commission={config.costs.commissionPerTrade.toFixed(2)}
+        minTrades={MINIMUM_TRADES_FOR_RANKING}
+      />
 
-        <section className="mt-5">
-          <StrategyRankingTable ranking={sorted} sortBy={sortBy} buildSortHref={buildSortHref} />
+      <Reveal delay={150} className="mt-5">
+        <section>
+          <StrategyRankingTable ranking={sorted} sortBy={sortBy} timeframe={config.timeframe} />
         </section>
+      </Reveal>
 
-        <p className="mt-6 text-xs text-text-muted">
-          Want trade-by-trade detail, an equity curve, or to change capital
-          and cost assumptions? Open the{" "}
-          <Link href="/backtest-lab" className="text-gold hover:underline">
-            Backtest Lab
-          </Link>
-          .
-        </p>
-      </div>
+      <StrategiesPageFooterNote />
+    </div>
   );
 }

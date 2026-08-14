@@ -1,4 +1,7 @@
+"use client";
+
 import { Metric } from "@/components/common/Metric";
+import { useTranslations } from "@/lib/i18n/useTranslations";
 
 interface SignalLevelsProps {
   entry: number;
@@ -7,8 +10,8 @@ interface SignalLevelsProps {
   takeProfit2: number;
 }
 
-function formatPrice(value: number): string {
-  return `$${value.toFixed(2)}`;
+function formatPrice(value: number) {
+  return <span dir="ltr">${value.toFixed(2)}</span>;
 }
 
 export function SignalLevels({
@@ -17,21 +20,22 @@ export function SignalLevels({
   takeProfit1,
   takeProfit2,
 }: SignalLevelsProps) {
+  const t = useTranslations();
   return (
     <div>
-      <Metric label="Entry" value={formatPrice(entry)} />
+      <Metric label={t.signalLevels.entry} value={formatPrice(entry)} />
       <Metric
-        label="Stop Loss"
+        label={t.signalLevels.stopLoss}
         value={formatPrice(stopLoss)}
         valueClassName="text-red-400"
       />
       <Metric
-        label="Take Profit 1"
+        label={t.signalLevels.takeProfit1}
         value={formatPrice(takeProfit1)}
         valueClassName="text-emerald-400"
       />
       <Metric
-        label="Take Profit 2"
+        label={t.signalLevels.takeProfit2}
         value={formatPrice(takeProfit2)}
         valueClassName="text-emerald-400"
         withDivider={false}

@@ -7,10 +7,10 @@ interface StatusIndicatorProps {
 }
 
 const DOT_STYLES: Record<StatusTone, string> = {
-  bullish: "bg-emerald-400",
-  bearish: "bg-red-400",
-  neutral: "bg-amber-400",
-  gold: "bg-gold",
+  bullish: "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]",
+  bearish: "bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.7)]",
+  neutral: "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]",
+  gold: "bg-gold shadow-[0_0_8px_var(--gold-glow)]",
   muted: "bg-text-muted",
 };
 

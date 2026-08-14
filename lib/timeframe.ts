@@ -9,3 +9,8 @@ export const TIMEFRAME_MS: Record<Timeframe, number> = {
   "4H": 4 * 60 * 60 * 1000,
   "1D": 24 * 60 * 60 * 1000,
 };
+
+/** A timeframe's candle interval expressed in whole minutes. */
+export function timeframeToMinutes(timeframe: Timeframe): number {
+  return TIMEFRAME_MS[timeframe] / 60_000;
+}

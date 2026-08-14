@@ -1,13 +1,14 @@
 export interface NavLink {
-  label: string;
+  /** Key into the "nav" section of the translation dictionary — the label itself is never hardcoded here. */
+  labelKey: "overview" | "analysis" | "strategies" | "backtestLab";
   href: string;
 }
 
 export const PRIMARY_NAV_LINKS: NavLink[] = [
-  { label: "Overview", href: "/" },
-  { label: "Analysis", href: "/#full-analysis" },
-  { label: "Strategies", href: "/strategies" },
-  { label: "Backtest Lab", href: "/backtest-lab" },
+  { labelKey: "overview", href: "/" },
+  { labelKey: "analysis", href: "/#full-analysis" },
+  { labelKey: "strategies", href: "/strategies" },
+  { labelKey: "backtestLab", href: "/backtest-lab" },
 ];
 
 /**
